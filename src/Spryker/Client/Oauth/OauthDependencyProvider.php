@@ -67,6 +67,8 @@ class OauthDependencyProvider extends AbstractDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Client\OauthExtension\Dependency\Plugin\KeyLoaderPluginInterface>
      */
     protected function getKeyLoaderPlugins(): array
@@ -84,6 +86,8 @@ class OauthDependencyProvider extends AbstractDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Client\OauthExtension\Dependency\Plugin\AuthorizationValidatorPluginInterface>
      */
     protected function getAuthorizationValidatorPlugins(): array
@@ -101,6 +105,8 @@ class OauthDependencyProvider extends AbstractDependencyProvider
     }
 
     /**
+     * @api
+     *
      * @return array<\Spryker\Client\OauthExtension\Dependency\Plugin\AccessTokenValidatorPluginInterface>
      */
     protected function getAccessTokenValidatorPlugins(): array
