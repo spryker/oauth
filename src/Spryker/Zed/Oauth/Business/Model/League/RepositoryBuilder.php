@@ -95,6 +95,8 @@ class RepositoryBuilder implements RepositoryBuilderInterface
     protected $scopeFinderPlugins;
 
     /**
+     * @SuppressWarnings("PHPMD.ExcessiveParameterList")
+     *
      * @param \Spryker\Zed\Oauth\Persistence\OauthRepositoryInterface $oauthRepository
      * @param \Spryker\Zed\Oauth\Persistence\OauthEntityManagerInterface $oauthEntityManager
      * @param \Spryker\Zed\Oauth\Dependency\Service\OauthToUtilEncodingServiceInterface $utilEncodingService

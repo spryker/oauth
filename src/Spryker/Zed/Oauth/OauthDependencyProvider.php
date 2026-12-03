@@ -55,6 +55,8 @@ class OauthDependencyProvider extends AbstractBundleDependencyProvider
      */
     public const PLUGINS_OAUTH_REQUEST_GRANT_TYPE_CONFIGURATION_PROVIDER = 'PLUGINS_OAUTH_REQUEST_GRANT_TYPE_CONFIGURATION_PROVIDER';
 
+    public const string PLUGINS_OAUTH_GRANT_TYPE_BUILDER = 'PLUGINS_OAUTH_GRANT_TYPE_BUILDER';
+
     /**
      * @var string
      */
@@ -135,6 +137,7 @@ class OauthDependencyProvider extends AbstractBundleDependencyProvider
         $container = $this->addOauthRefreshTokenReaderPlugins($container);
         $container = $this->addOauthRefreshTokensReaderPlugins($container);
         $container = $this->addOauthRequestGrantTypeConfigurationProviderPlugins($container);
+        $container = $this->addOauthGrantTypeBuilderPlugins($container);
         $container = $this->addScopeCollectorPlugins($container);
         $container = $this->addFilesystem($container);
         $container = $this->addYamlDumper($container);
@@ -296,6 +299,15 @@ class OauthDependencyProvider extends AbstractBundleDependencyProvider
         return $container;
     }
 
+    protected function addOauthGrantTypeBuilderPlugins(Container $container): Container
+    {
+        $container->set(static::PLUGINS_OAUTH_GRANT_TYPE_BUILDER, function () {
+            return $this->getOauthGrantTypeBuilderPlugins();
+        });
+
+        return $container;
+    }
+
     protected function addScopeCollectorPlugins(Container $container): Container
     {
         $container->set(static::PLUGINS_SCOPE_COLLECTOR, function (Container $container) {
@@ -370,6 +382,14 @@ class OauthDependencyProvider extends AbstractBundleDependencyProvider
      * @return array<\Spryker\Zed\OauthExtension\Dependency\Plugin\OauthRequestGrantTypeConfigurationProviderPluginInterface>
      */
     protected function getOauthRequestGrantTypeConfigurationProviderPlugins(): array
+    {
+        return [];
+    }
+
+    /**
+     * @return list<\Spryker\Zed\OauthExtension\Dependency\Plugin\OauthGrantTypeBuilderPluginInterface>
+     */
+    protected function getOauthGrantTypeBuilderPlugins(): array
     {
         return [];
     }

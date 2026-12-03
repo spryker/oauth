@@ -117,6 +117,7 @@ class OauthBusinessFactory extends AbstractBusinessFactory
         return new GrantTypeBuilder(
             $this->createRepositoryBuilder(),
             $this->getConfig(),
+            $this->getOauthGrantTypeBuilderPlugins(),
         );
     }
 
@@ -315,6 +316,14 @@ class OauthBusinessFactory extends AbstractBusinessFactory
     public function getOauthRequestGrantTypeConfigurationProviderPlugins(): array
     {
         return $this->getProvidedDependency(OauthDependencyProvider::PLUGINS_OAUTH_REQUEST_GRANT_TYPE_CONFIGURATION_PROVIDER);
+    }
+
+    /**
+     * @return list<\Spryker\Zed\OauthExtension\Dependency\Plugin\OauthGrantTypeBuilderPluginInterface>
+     */
+    public function getOauthGrantTypeBuilderPlugins(): array
+    {
+        return $this->getProvidedDependency(OauthDependencyProvider::PLUGINS_OAUTH_GRANT_TYPE_BUILDER);
     }
 
     /**
