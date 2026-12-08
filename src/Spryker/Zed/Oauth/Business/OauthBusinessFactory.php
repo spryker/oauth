@@ -267,6 +267,14 @@ class OauthBusinessFactory extends AbstractBusinessFactory
     }
 
     /**
+     * @return list<\Spryker\Zed\OauthExtension\Dependency\Plugin\OauthIdentityProviderAuthenticatorPluginInterface>
+     */
+    public function getOauthIdentityProviderAuthenticatorPlugins(): array
+    {
+        return $this->getProvidedDependency(OauthDependencyProvider::PLUGINS_OAUTH_IDENTITY_PROVIDER_AUTHENTICATOR);
+    }
+
+    /**
      * @return array<\Spryker\Zed\OauthExtension\Dependency\Plugin\OauthScopeProviderPluginInterface>
      */
     public function getScopeProviderPlugins(): array

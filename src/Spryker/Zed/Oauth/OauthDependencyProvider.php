@@ -117,6 +117,8 @@ class OauthDependencyProvider extends AbstractBundleDependencyProvider
      */
     public const YAML_DUMPER = 'YAML_DUMPER';
 
+    public const string PLUGINS_OAUTH_IDENTITY_PROVIDER_AUTHENTICATOR = 'PLUGINS_OAUTH_IDENTITY_PROVIDER_AUTHENTICATOR';
+
     public function provideBusinessLayerDependencies(Container $container): Container
     {
         $container = parent::provideBusinessLayerDependencies($container);
@@ -142,6 +144,7 @@ class OauthDependencyProvider extends AbstractBundleDependencyProvider
         $container = $this->addFilesystem($container);
         $container = $this->addYamlDumper($container);
         $container = $this->addScopeFinderPlugins($container);
+        $container = $this->addOauthIdentityProviderAuthenticatorPlugins($container);
 
         return $container;
     }
@@ -188,6 +191,15 @@ class OauthDependencyProvider extends AbstractBundleDependencyProvider
     {
         $container->set(static::PLUGINS_SCOPE_FINDER, function (Container $container) {
             return $this->getScopeFinderPlugins();
+        });
+
+        return $container;
+    }
+
+    protected function addOauthIdentityProviderAuthenticatorPlugins(Container $container): Container
+    {
+        $container->set(static::PLUGINS_OAUTH_IDENTITY_PROVIDER_AUTHENTICATOR, function (Container $container) {
+            return $this->getOauthIdentityProviderAuthenticatorPlugins();
         });
 
         return $container;
@@ -506,6 +518,16 @@ class OauthDependencyProvider extends AbstractBundleDependencyProvider
      * @return array<\Spryker\Glue\OauthExtension\Dependency\Plugin\ScopeCollectorPluginInterface>
      */
     protected function getScopeCollectorPlugins(): array
+    {
+        return [];
+    }
+
+    /**
+     * @api
+     *
+     * @return list<\Spryker\Zed\OauthExtension\Dependency\Plugin\OauthIdentityProviderAuthenticatorPluginInterface>
+     */
+    protected function getOauthIdentityProviderAuthenticatorPlugins(): array
     {
         return [];
     }

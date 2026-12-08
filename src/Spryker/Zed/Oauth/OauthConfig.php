@@ -26,6 +26,14 @@ class OauthConfig extends AbstractBundleConfig
     public const GRANT_TYPE_REFRESH_TOKEN = 'refresh_token';
 
     /**
+     * Specification:
+     * - Grant type that issues a token for an authorization code of an external identity provider.
+     *
+     * @api
+     */
+    public const string GRANT_TYPE_IDENTITY_PROVIDER = 'identity_provider';
+
+    /**
      * @var string
      */
     protected const GENERATED_FULL_FILE_NAME = '/Generated/Zed/Oauth/GlueScopesCache/glue_scopes_cache.yml';

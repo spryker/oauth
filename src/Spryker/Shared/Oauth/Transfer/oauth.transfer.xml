@@ -10,6 +10,10 @@
         <property name="password" type="string"/>
         <property name="refreshToken" type="string"/>
         <property name="glueAuthenticationRequestContext" type="GlueAuthenticationRequestContext"/>
+        <property name="identityProvider" type="string"/>
+        <property name="code" type="string"/>
+        <property name="codeVerifier" type="string"/>
+        <property name="identityProviderRedirectUri" type="string"/>
     </transfer>
 
     <transfer name="OauthResponse">
@@ -48,6 +52,7 @@
         <property name="clientId" type="string"/>
         <property name="clientName" type="string"/>
         <property name="userIdentifier" type="string"/>
+        <property name="resourceOwner" type="ResourceOwner"/>
     </transfer>
 
     <transfer name="OauthScopeRequest">
@@ -139,5 +144,21 @@
     <transfer name="OauthAccessToken">
         <property name="accessTokenIdentifier" type="string"/>
         <property name="expiresAt" type="string"/>
+    </transfer>
+
+    <transfer name="OauthIdentityProviderAuthenticationRequest" strict="true">
+        <property name="identityProvider" type="string"/>
+        <property name="code" type="string"/>
+        <property name="codeVerifier" type="string"/>
+        <property name="redirectUri" type="string"/>
+        <property name="requestApplication" type="string"/>
+    </transfer>
+
+    <transfer name="OauthIdentityProviderAuthenticationResponse" strict="true">
+        <property name="isSuccessful" type="bool"/>
+        <property name="resourceOwner" type="ResourceOwner"/>
+    </transfer>
+
+    <transfer name="ResourceOwner">
     </transfer>
 </transfers>
