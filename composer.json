@@ -58,5 +58,8 @@
         "allow-plugins": {
             "dealerdirect/phpcodesniffer-composer-installer": true
         }
+    },
+    "conflict": {
+        "lcobucci/clock": "<2.3.0"
     }
 }
