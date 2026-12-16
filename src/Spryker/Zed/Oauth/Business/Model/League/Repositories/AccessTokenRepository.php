@@ -65,7 +65,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      *
      * @return \League\OAuth2\Server\Entities\AccessTokenEntityInterface
      */
-    public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null)
+    public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null): AccessTokenEntityInterface
     {
         $accessToken = new AccessTokenEntity();
 
@@ -73,7 +73,10 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
         foreach ($scopes as $scope) {
             $accessToken->addScope($scope);
         }
-        $accessToken->setUserIdentifier($userIdentifier);
+        $userIdentifier = (string)$userIdentifier;
+        if ($userIdentifier !== '') {
+            $accessToken->setUserIdentifier($userIdentifier);
+        }
 
         return $accessToken;
     }
@@ -85,7 +88,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      *
      * @return void
      */
-    public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity)
+    public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
         $userIdentifier = (string)$accessTokenEntity->getUserIdentifier();
         $userIdentifier = $this->filterUserIdentifier($userIdentifier);
@@ -111,7 +114,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      *
      * @return void
      */
-    public function revokeAccessToken($tokenId)
+    public function revokeAccessToken($tokenId): void
     {
         $this->oauthEntityManager->deleteAccessTokenByIdentifier($tokenId);
     }
@@ -123,7 +126,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      *
      * @return bool Return true if this token has been revoked
      */
-    public function isAccessTokenRevoked($tokenId)
+    public function isAccessTokenRevoked($tokenId): bool
     {
         return false;
     }

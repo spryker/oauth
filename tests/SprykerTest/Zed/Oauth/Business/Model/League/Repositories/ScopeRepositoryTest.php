@@ -9,10 +9,12 @@ namespace SprykerTest\Zed\Oauth\Business\Model\League\Repositories;
 
 use Codeception\Test\Unit;
 use Generated\Shared\Transfer\OauthScopeTransfer;
+use League\OAuth2\Server\Exception\OAuthServerException;
 use Spryker\Zed\Oauth\Business\Model\League\Entities\ClientEntity;
 use Spryker\Zed\Oauth\Business\Model\League\Entities\ScopeEntity;
 use Spryker\Zed\Oauth\Business\Model\League\Repositories\ScopeRepository;
 use Spryker\Zed\Oauth\Persistence\OauthRepository;
+use Spryker\Zed\Oauth\Persistence\OauthRepositoryInterface;
 use Spryker\Zed\OauthExtension\Dependency\Plugin\OauthScopeProviderPluginInterface;
 
 /**
@@ -110,6 +112,58 @@ class ScopeRepositoryTest extends Unit
         $this->assertArrayNotHasKey(static::SCOPE_SECOND_NAME, $scopeEntities);
         $this->assertInstanceOf(ScopeEntity::class, $scopeEntities[static::SCOPE_FIRST_NAME]);
         $this->assertSame(static::SCOPE_FIRST_NAME, $scopeEntities[static::SCOPE_FIRST_NAME]->getIdentifier());
+    }
+
+    public function testFinalizeScopesSkipsProvidedScopesWithoutIdentifier(): void
+    {
+        // Arrange
+        $oauthScopeProviderPluginMock = $this->createMock(OauthScopeProviderPluginInterface::class);
+        $oauthScopeProviderPluginMock->method('accept')->willReturn(true);
+        $oauthScopeProviderPluginMock->method('getScopes')->willReturn([
+            new OauthScopeTransfer(),
+            $this->createOauthScopeTransfer(''),
+            $this->createOauthScopeTransfer(static::SCOPE_FIRST_NAME),
+        ]);
+        $scopeRepository = new ScopeRepository(new OauthRepository(), [$oauthScopeProviderPluginMock], []);
+
+        // Act
+        $scopeEntities = $scopeRepository->finalizeScopes(
+            [],
+            static::GRANT_TYPE,
+            $this->createClientEntity(static::CLIENT_ENTITY_IDENTIFIER, static::CLIENT_ENTITY_NAME),
+            null,
+            static::APPLICATION_NAME,
+        );
+
+        // Assert
+        $this->assertSame([static::SCOPE_FIRST_NAME], array_keys($scopeEntities));
+    }
+
+    public function testGetScopeEntityByIdentifierReturnsNullForEmptyIdentifier(): void
+    {
+        // Arrange
+        $oauthRepositoryMock = $this->createMock(OauthRepositoryInterface::class);
+        $oauthRepositoryMock->expects($this->never())->method('findScopeByIdentifier');
+        $scopeRepository = new ScopeRepository($oauthRepositoryMock, [], []);
+
+        // Act
+        $scopeEntity = $scopeRepository->getScopeEntityByIdentifier('', static::APPLICATION_NAME);
+
+        // Assert
+        $this->assertNull($scopeEntity);
+    }
+
+    public function testCreateScopeEntityWithEmptyIdentifierThrowsInvalidScopeException(): void
+    {
+        // Arrange
+        $scopeRepository = new ScopeRepository($this->createMock(OauthRepositoryInterface::class), [], []);
+
+        // Expect
+        $this->expectException(OAuthServerException::class);
+        $this->expectExceptionMessage('The requested scope is invalid, unknown, or malformed');
+
+        // Act
+        $scopeRepository->createScopeEntity('');
     }
 
     /**

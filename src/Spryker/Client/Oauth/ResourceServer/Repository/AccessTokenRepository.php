@@ -25,7 +25,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      *
      * @return \League\OAuth2\Server\Entities\AccessTokenEntityInterface
      */
-    public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null)
+    public function getNewToken(ClientEntityInterface $clientEntity, array $scopes, $userIdentifier = null): AccessTokenEntityInterface
     {
         throw new RuntimeException('Not implemented.');
     }
@@ -37,7 +37,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      *
      * @return void
      */
-    public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity)
+    public function persistNewAccessToken(AccessTokenEntityInterface $accessTokenEntity): void
     {
     }
 
@@ -48,7 +48,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      *
      * @return void
      */
-    public function revokeAccessToken($tokenId)
+    public function revokeAccessToken($tokenId): void
     {
     }
 
@@ -59,7 +59,7 @@ class AccessTokenRepository implements AccessTokenRepositoryInterface
      *
      * @return bool Return true if this token has been revoked
      */
-    public function isAccessTokenRevoked($tokenId)
+    public function isAccessTokenRevoked($tokenId): bool
     {
         return false;
     }

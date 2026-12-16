@@ -18,13 +18,11 @@ use League\OAuth2\Server\ResponseTypes\ResponseTypeInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Spryker\Zed\Oauth\OauthConfig;
 
+/**
+ * @property \Spryker\Zed\Oauth\Business\Model\League\Repositories\ScopeRepositoryInterface $scopeRepository
+ */
 class PasswordGrantType extends AbstractGrant implements GrantTypeInterface
 {
-    /**
-     * @var \Spryker\Zed\Oauth\Business\Model\League\Repositories\ScopeRepositoryInterface
-     */
-    protected $scopeRepository;
-
     /**
      * @var string
      */
@@ -45,18 +43,11 @@ class PasswordGrantType extends AbstractGrant implements GrantTypeInterface
      */
     protected const REQUEST_APPLICATION_NAME = 'request_application';
 
-    /**
-     * @param \Psr\Http\Message\ServerRequestInterface $request
-     * @param \League\OAuth2\Server\ResponseTypes\ResponseTypeInterface $responseType
-     * @param \DateInterval $accessTokenTTL
-     *
-     * @return \League\OAuth2\Server\ResponseTypes\ResponseTypeInterface
-     */
     public function respondToAccessTokenRequest(
         ServerRequestInterface $request,
         ResponseTypeInterface $responseType,
         DateInterval $accessTokenTTL
-    ) {
+    ): ResponseTypeInterface {
         // Validate request
         $applicationName = $this->getRequestParameter(static::REQUEST_APPLICATION_NAME, $request);
         $client = $this->validateClient($request);
@@ -81,16 +72,13 @@ class PasswordGrantType extends AbstractGrant implements GrantTypeInterface
         return $responseType;
     }
 
-    /**
-     * @return string
-     */
-    public function getIdentifier()
+    public function getIdentifier(): string
     {
         return OauthConfig::GRANT_TYPE_PASSWORD;
     }
 
     /**
-     * @param array|string $scopes
+     * @param array|string|null $scopes
      * @param string|null $redirectUri
      * @param string|null $applicationName
      *
@@ -100,6 +88,10 @@ class PasswordGrantType extends AbstractGrant implements GrantTypeInterface
      */
     public function validateScopes($scopes, $redirectUri = null, ?string $applicationName = null): array
     {
+        if ($scopes === null) {
+            $scopes = [];
+        }
+
         if (is_string($scopes)) {
             $scopes = $this->convertScopesQueryStringToArray($scopes);
         }
@@ -144,12 +136,12 @@ class PasswordGrantType extends AbstractGrant implements GrantTypeInterface
      */
     protected function validateUser(ServerRequestInterface $request, ClientEntityInterface $client)
     {
-        $username = $this->getRequestParameter(static::REQUEST_PARAMETER_USERNAME, $request);
+        $username = $this->findUntrimmedRequestParameter(static::REQUEST_PARAMETER_USERNAME, $request);
         if ($username === null) {
             throw OAuthServerException::invalidRequest(static::REQUEST_PARAMETER_USERNAME);
         }
 
-        $password = $this->getRequestParameter(static::REQUEST_PARAMETER_PASSWORD, $request);
+        $password = $this->findUntrimmedRequestParameter(static::REQUEST_PARAMETER_PASSWORD, $request);
         if ($password === null) {
             throw OAuthServerException::invalidRequest(static::REQUEST_PARAMETER_PASSWORD);
         }
@@ -167,6 +159,13 @@ class PasswordGrantType extends AbstractGrant implements GrantTypeInterface
         }
 
         return $user;
+    }
+
+    protected function findUntrimmedRequestParameter(string $parameter, ServerRequestInterface $request): ?string
+    {
+        $value = ((array)$request->getParsedBody())[$parameter] ?? null;
+
+        return is_string($value) ? $value : null;
     }
 
     protected function createRequestEvent(string $requestEvent, ServerRequestInterface $request): RequestEvent

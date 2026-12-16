@@ -51,7 +51,7 @@ class ResourceServer extends LeagueResourceServer
      *
      * @return \Psr\Http\Message\ServerRequestInterface
      */
-    public function validateAuthenticatedRequest(ServerRequestInterface $request)
+    public function validateAuthenticatedRequest(ServerRequestInterface $request): ServerRequestInterface
     {
         $verifiedRequest = null;
         foreach ($this->authorizationValidators as $authorizationValidator) {

@@ -26,7 +26,7 @@ class UserEntity implements UserEntityInterface
      *
      * @return string
      */
-    public function getIdentifier()
+    public function getIdentifier(): string
     {
         return $this->identifier;
     }

@@ -29,6 +29,9 @@ use Spryker\Zed\OauthExtension\Dependency\Plugin\OauthIdentityProviderAuthentica
  * build the user from the proven resource owner only: the request carries proof, never an identity to trust.
  *
  * Issues no refresh token: a refresh never asks the identity provider, so it would keep a person signed in after the provider disabled them.
+ *
+ * @property \Spryker\Zed\Oauth\Business\Model\League\Repositories\UserRepositoryInterface $userRepository
+ * @property \Spryker\Zed\Oauth\Business\Model\League\Repositories\ScopeRepositoryInterface $scopeRepository
  */
 class IdentityProviderGrantType extends AbstractGrant implements GrantTypeInterface
 {
@@ -56,16 +59,6 @@ class IdentityProviderGrantType extends AbstractGrant implements GrantTypeInterf
         self::REQUEST_PARAMETER_CODE_VERIFIER,
         self::REQUEST_PARAMETER_REDIRECT_URI,
     ];
-
-    /**
-     * @var \Spryker\Zed\Oauth\Business\Model\League\Repositories\UserRepositoryInterface
-     */
-    protected $userRepository;
-
-    /**
-     * @var \Spryker\Zed\Oauth\Business\Model\League\Repositories\ScopeRepositoryInterface
-     */
-    protected $scopeRepository;
 
     /**
      * @param list<\Spryker\Zed\OauthExtension\Dependency\Plugin\OauthIdentityProviderAuthenticatorPluginInterface> $oauthIdentityProviderAuthenticatorPlugins

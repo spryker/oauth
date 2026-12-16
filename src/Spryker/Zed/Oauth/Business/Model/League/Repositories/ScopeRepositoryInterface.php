@@ -8,6 +8,7 @@
 namespace Spryker\Zed\Oauth\Business\Model\League\Repositories;
 
 use League\OAuth2\Server\Entities\ClientEntityInterface;
+use League\OAuth2\Server\Entities\ScopeEntityInterface;
 use League\OAuth2\Server\Repositories\ScopeRepositoryInterface as LeagueScopeRepositoryInterface;
 use Spryker\Zed\Oauth\Business\Model\League\Entities\ScopeEntity;
 
@@ -19,7 +20,7 @@ interface ScopeRepositoryInterface extends LeagueScopeRepositoryInterface
      *
      * @return \League\OAuth2\Server\Entities\ScopeEntityInterface|null
      */
-    public function getScopeEntityByIdentifier($identifier, ?string $applicationName = null);
+    public function getScopeEntityByIdentifier($identifier, ?string $applicationName = null): ?ScopeEntityInterface;
 
     /**
      * @param array<\League\OAuth2\Server\Entities\ScopeEntityInterface> $scopes
@@ -36,7 +37,7 @@ interface ScopeRepositoryInterface extends LeagueScopeRepositoryInterface
         ClientEntityInterface $clientEntity,
         $userIdentifier = null,
         ?string $applicationName = null
-    );
+    ): array;
 
     public function createScopeEntity(string $scopeIdentifier): ScopeEntity;
 }

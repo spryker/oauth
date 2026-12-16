@@ -40,7 +40,7 @@ class UserRepository implements UserRepositoryInterface
         $password,
         $grantType,
         ClientEntityInterface $clientEntity
-    ) {
+    ): ?UserEntityInterface {
         $oauthUserTransfer = $this->createOauthUserTransfer($username, $password, $grantType, $clientEntity);
         $oauthUserTransfer = $this->findUser($oauthUserTransfer);
 

@@ -74,7 +74,7 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
      *
      * @return \League\OAuth2\Server\Entities\RefreshTokenEntityInterface
      */
-    public function getNewRefreshToken()
+    public function getNewRefreshToken(): RefreshTokenEntityInterface
     {
         return new RefreshTokenEntity();
     }
@@ -86,7 +86,7 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
      *
      * @return void
      */
-    public function persistNewRefreshToken(RefreshTokenEntityInterface $refreshTokenEntity)
+    public function persistNewRefreshToken(RefreshTokenEntityInterface $refreshTokenEntity): void
     {
         $this->executeRefreshTokenSaverPlugins($refreshTokenEntity);
 
@@ -119,7 +119,7 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
      *
      * @return void
      */
-    public function revokeRefreshToken($tokenId)
+    public function revokeRefreshToken($tokenId): void
     {
         $oauthRefreshTokenTransfer = (new OauthRefreshTokenTransfer())
             ->setIdentifier($tokenId);
@@ -150,7 +150,7 @@ class RefreshTokenRepository implements RefreshTokenRepositoryInterface
      *
      * @return bool Return true if this token has been revoked
      */
-    public function isRefreshTokenRevoked($tokenId)
+    public function isRefreshTokenRevoked($tokenId): bool
     {
         $oauthRefreshTokenTransfer = (new OauthRefreshTokenTransfer())
             ->setIdentifier($tokenId);

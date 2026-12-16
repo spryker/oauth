@@ -7,6 +7,7 @@
 
 namespace Spryker\Zed\Oauth\Business\Model\League\Repositories;
 
+use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Repositories\ClientRepositoryInterface;
 use Spryker\Zed\Oauth\Business\Model\League\Entities\ClientEntity;
 use Spryker\Zed\Oauth\Persistence\OauthRepositoryInterface;
@@ -33,7 +34,7 @@ class ClientRepository implements ClientRepositoryInterface
      *
      * @return \League\OAuth2\Server\Entities\ClientEntityInterface|null
      */
-    public function getClientEntity($clientIdentifier)
+    public function getClientEntity($clientIdentifier): ?ClientEntityInterface
     {
         $oauthClientEntityTransfer = $this->findOauthClientEntityTransfer($clientIdentifier);
 
@@ -41,11 +42,17 @@ class ClientRepository implements ClientRepositoryInterface
             return null;
         }
 
+        $identifier = $oauthClientEntityTransfer->getIdentifier();
+        if ($identifier === null || $identifier === '') {
+            return null;
+        }
+
         $clientEntity = new ClientEntity();
 
-        $clientEntity->setIdentifier($oauthClientEntityTransfer->getIdentifier());
+        $clientEntity->setIdentifier($identifier);
         $clientEntity->setName($oauthClientEntityTransfer->getName());
-        $clientEntity->setRedirectUri($oauthClientEntityTransfer->getRedirectUri());
+        $clientEntity->setRedirectUri($oauthClientEntityTransfer->getRedirectUri() ?? '');
+        $clientEntity->setIsConfidential((bool)$oauthClientEntityTransfer->getIsConfidential());
 
         return $clientEntity;
     }
@@ -57,7 +64,7 @@ class ClientRepository implements ClientRepositoryInterface
      *
      * @return bool
      */
-    public function validateClient($clientIdentifier, $clientSecret, $grantType)
+    public function validateClient($clientIdentifier, $clientSecret, $grantType): bool
     {
         $oauthClientEntityTransfer = $this->findOauthClientEntityTransfer($clientIdentifier);
 

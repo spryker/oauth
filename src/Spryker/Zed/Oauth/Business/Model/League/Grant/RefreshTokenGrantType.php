@@ -77,6 +77,10 @@ class RefreshTokenGrantType extends AbstractGrant implements GrantTypeInterface
 
         $validScopes = [];
         foreach ($scopes ?? [] as $scopeIdentifier) {
+            if ($scopeIdentifier === '') {
+                continue;
+            }
+
             $scope = new ScopeEntity();
             $scope->setIdentifier($scopeIdentifier);
             $validScopes[] = $scope;
@@ -98,7 +102,7 @@ class RefreshTokenGrantType extends AbstractGrant implements GrantTypeInterface
         ServerRequestInterface $request,
         ResponseTypeInterface $responseType,
         DateInterval $accessTokenTTL
-    ) {
+    ): ResponseTypeInterface {
         // Validate request
         $client = $this->validateClient($request);
         $oldRefreshToken = $this->validateOldRefreshToken($request, $client->getIdentifier());
@@ -135,10 +139,7 @@ class RefreshTokenGrantType extends AbstractGrant implements GrantTypeInterface
         return $responseType;
     }
 
-    /**
-     * @return string
-     */
-    public function getIdentifier()
+    public function getIdentifier(): string
     {
         return OauthConfig::GRANT_TYPE_REFRESH_TOKEN;
     }

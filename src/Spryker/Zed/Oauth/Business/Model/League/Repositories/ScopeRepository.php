@@ -11,6 +11,8 @@ use Generated\Shared\Transfer\OauthScopeFindTransfer;
 use Generated\Shared\Transfer\OauthScopeRequestTransfer;
 use Generated\Shared\Transfer\OauthScopeTransfer;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
+use League\OAuth2\Server\Entities\ScopeEntityInterface;
+use League\OAuth2\Server\Exception\OAuthServerException;
 use Spryker\Zed\Oauth\Business\Model\League\Entities\ScopeEntity;
 use Spryker\Zed\Oauth\Persistence\OauthRepositoryInterface;
 
@@ -54,8 +56,12 @@ class ScopeRepository implements ScopeRepositoryInterface
      *
      * @return \League\OAuth2\Server\Entities\ScopeEntityInterface|null
      */
-    public function getScopeEntityByIdentifier($identifier, ?string $applicationName = null)
+    public function getScopeEntityByIdentifier($identifier, ?string $applicationName = null): ?ScopeEntityInterface
     {
+        if ($identifier === '') {
+            return null;
+        }
+
         foreach ($this->scopeFinderPlugins as $scopeFinderPlugin) {
             $oauthScopeFindTransfer = (new OauthScopeFindTransfer())->setIdentifier($identifier)->setApplicationName($applicationName);
 
@@ -90,15 +96,22 @@ class ScopeRepository implements ScopeRepositoryInterface
         ClientEntityInterface $clientEntity,
         $userIdentifier = null,
         ?string $applicationName = null
-    ) {
+    ): array {
         $oauthScopeRequestTransfer = $this->mapOauthScopeRequestTransfer($scopes, $grantType, $clientEntity, $userIdentifier, $applicationName);
         $providedScopes = $this->getProvidedScopes($oauthScopeRequestTransfer);
 
         return $this->mapScopeEntities($providedScopes);
     }
 
+    /**
+     * @throws \League\OAuth2\Server\Exception\OAuthServerException
+     */
     public function createScopeEntity(string $scopeIdentifier): ScopeEntity
     {
+        if ($scopeIdentifier === '') {
+            throw OAuthServerException::invalidScope($scopeIdentifier);
+        }
+
         $scope = new ScopeEntity();
         $scope->setIdentifier($scopeIdentifier);
 
@@ -168,9 +181,14 @@ class ScopeRepository implements ScopeRepositoryInterface
     {
         $scopes = [];
         foreach ($providedScopes as $oauthScopeTransfer) {
+            $identifier = $oauthScopeTransfer->getIdentifier();
+            if ($identifier === null || $identifier === '') {
+                continue;
+            }
+
             $scope = new ScopeEntity();
-            $scope->setIdentifier($oauthScopeTransfer->getIdentifier());
-            $scopes[$oauthScopeTransfer->getIdentifier()] = $scope;
+            $scope->setIdentifier($identifier);
+            $scopes[$identifier] = $scope;
         }
 
         return $scopes;

@@ -100,6 +100,16 @@ class OauthFacadeTest extends Unit
      */
     protected const IDENTIFIER_PASSWORD = 'password';
 
+    protected const string CLIENT_SECRET_WRONG = 'abc1232';
+
+    protected const string ERROR_TYPE_INVALID_CLIENT = 'invalid_client';
+
+    protected const string ERROR_TYPE_INVALID_GRANT = 'invalid_grant';
+
+    protected const string USERNAME = 'spencor.hopkin@spryker.com';
+
+    protected const string PASSWORD_WITH_SURROUNDING_SPACES = '  change123  ';
+
     public function setUp(): void
     {
         parent::setUp();
@@ -119,20 +129,67 @@ class OauthFacadeTest extends Unit
         $this->assertTrue($oauthResponseTransfer->getIsValid());
     }
 
-    public function testAccessTokenShouldReturnFailureWhenClientCredentialsInValid(): void
+    public function testGivenConfidentialClientWhenAccessTokenIsRequestedWithWrongSecretThenInvalidClientErrorIsReturned(): void
     {
+        // Arrange
         $this->createTestClient();
         $this->setUserProviderPluginMock();
+        $this->setGrantTypeConfigurationProviderPluginMock();
+        $oauthRequestTransfer = $this->createOauthRequestTransfer()->setClientSecret(static::CLIENT_SECRET_WRONG);
 
-        $oauthRequestTransfer = new OauthRequestTransfer();
-        $oauthRequestTransfer
-            ->setGrantType('password')
-            ->setClientId('frontend')
-            ->setClientSecret('abc1232');
-
+        // Act
         $oauthResponseTransfer = $this->getOauthFacade()->processAccessTokenRequest($oauthRequestTransfer);
 
+        // Assert
         $this->assertFalse($oauthResponseTransfer->getIsValid());
+        $this->assertSame(static::ERROR_TYPE_INVALID_CLIENT, $oauthResponseTransfer->getErrorOrFail()->getErrorType());
+    }
+
+    public function testGivenConfidentialClientWhenAccessTokenIsRequestedWithoutSecretThenErrorIsReturned(): void
+    {
+        // Arrange
+        $this->createTestClient();
+        $this->setUserProviderPluginMock();
+        $this->setGrantTypeConfigurationProviderPluginMock();
+        $oauthRequestTransfer = $this->createOauthRequestTransfer()->setClientSecret(null);
+
+        // Act
+        $oauthResponseTransfer = $this->getOauthFacade()->processAccessTokenRequest($oauthRequestTransfer);
+
+        // Assert
+        $this->assertFalse($oauthResponseTransfer->getIsValid());
+        $this->assertNotNull($oauthResponseTransfer->getError());
+    }
+
+    public function testGivenPasswordWithSurroundingSpacesWhenAccessTokenIsRequestedThenUserProviderGetsUnchangedCredentials(): void
+    {
+        // Arrange
+        $this->createTestClient();
+        $this->setCredentialsCheckingUserProviderPluginMock(static::USERNAME, static::PASSWORD_WITH_SURROUNDING_SPACES);
+        $this->setGrantTypeConfigurationProviderPluginMock();
+        $oauthRequestTransfer = $this->createOauthRequestTransfer()->setUsername(static::USERNAME)->setPassword(static::PASSWORD_WITH_SURROUNDING_SPACES);
+
+        // Act
+        $oauthResponseTransfer = $this->getOauthFacade()->processAccessTokenRequest($oauthRequestTransfer);
+
+        // Assert
+        $this->assertTrue($oauthResponseTransfer->getIsValid());
+    }
+
+    public function testGivenEmptyPasswordWhenAccessTokenIsRequestedThenInvalidGrantErrorIsReturned(): void
+    {
+        // Arrange
+        $this->createTestClient();
+        $this->setUserProviderPluginMock(false);
+        $this->setGrantTypeConfigurationProviderPluginMock();
+        $oauthRequestTransfer = $this->createOauthRequestTransfer()->setPassword('');
+
+        // Act
+        $oauthResponseTransfer = $this->getOauthFacade()->processAccessTokenRequest($oauthRequestTransfer);
+
+        // Assert
+        $this->assertFalse($oauthResponseTransfer->getIsValid());
+        $this->assertSame(static::ERROR_TYPE_INVALID_GRANT, $oauthResponseTransfer->getErrorOrFail()->getErrorType());
     }
 
     public function testValidateAccessTokenShouldSuccessWithValidToken(): void
@@ -540,6 +597,29 @@ class OauthFacadeTest extends Unit
                 $userProviderPluginMock,
             ],
         );
+    }
+
+    protected function setCredentialsCheckingUserProviderPluginMock(string $username, string $password): void
+    {
+        $userProviderPluginMock = $this->getMockBuilder(OauthUserProviderPluginInterface::class)
+            ->onlyMethods(['getUser', 'accept'])
+            ->getMock();
+
+        $userProviderPluginMock->method('getUser')->willReturnCallback(
+            function (OauthUserTransfer $oauthUserTransfer) use ($username, $password) {
+                $isSuccess = $oauthUserTransfer->getUsername() === $username && $oauthUserTransfer->getPassword() === $password;
+                $oauthUserTransfer->setIsSuccess($isSuccess);
+
+                if ($isSuccess) {
+                    $oauthUserTransfer->setUserIdentifier(json_encode((new CustomerIdentifierTransfer())->setCustomerReference('DE--test')->setIdCustomer(999)->toArray()));
+                }
+
+                return $oauthUserTransfer;
+            },
+        );
+        $userProviderPluginMock->method('accept')->willReturn(true);
+
+        $this->tester->setDependency(OauthDependencyProvider::PLUGIN_USER_PROVIDER, [$userProviderPluginMock]);
     }
 
     protected function setGrantTypeConfigurationProviderPluginMock(): void
